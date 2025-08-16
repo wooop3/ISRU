@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rocket Run Bio</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+  .content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding-top: 80px;
+  }
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+  }
+  p {
+    color: #bbb;
+    margin-bottom: 20px;
+  }
+  a {
+    display: block;
+    background: #4f46e5;
+    color: white;
+    padding: 12px;
+    margin: 10px auto;
+    width: 220px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.3s;
+  }
+  a:hover {
+    background: #3730a3;
+  }
+  .scoreboard {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 1.2rem;
+    background: rgba(0,0,0,0.5);
+    padding: 6px 12px;
+    border-radius: 6px;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div class="content">
+  <h1>🚀 Ton Nom</h1>
+  <p>Creative in advertising · I.S.R.U.</p>
+  <a href="https://tonlienprincipal.com" target="_blank">🌐 Mon lien principal</a>
+  <a href="https://instagram.com/tonpseudo" target="_blank">📸 Instagram</a>
+</div>
+
+<div class="scoreboard" id="score">Score : 0</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let keys = {};
+let score = 0;
+
+// Fusée
+let rocket = {
+  x: 100,
+  y: canvas.height / 2,
+  width: 30,
+  height: 20,
+  speed: 5
+};
+
+// Astéroïdes
+let asteroids = [];
+function spawnAsteroid() {
+  let size = 20 + Math.random() * 40;
+  asteroids.push({
+    x: canvas.width + size,
+    y: Math.random() * canvas.height,
+    size: size,
+    speed: 2 + Math.random() * 3
+  });
+}
+setInterval(spawnAsteroid, 1200);
+
+// Étoiles
+let stars = Array.from({length: 150}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  size: Math.random() * 2,
+  speed: Math.random() * 2 + 0.5
+}));
+
+// Contrôles
+document.addEventListener("keydown", e => keys[e.code] = true);
+document.addEventListener("keyup", e => keys[e.code] = false);
+
+// Boucle de jeu
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Fond étoiles
+  ctx.fillStyle = "white";
+  stars.forEach(s => {
+    ctx.fillRect(s.x, s.y, s.size, s.size);
+    s.x -= s.speed;
+    if (s.x < 0) {
+      s.x = canvas.width;
+      s.y = Math.random() * canvas.height;
+    }
+  });
+
+  // Déplacement fusée
+  if (keys["ArrowUp"]) rocket.y -= rocket.speed;
+  if (keys["ArrowDown"]) rocket.y += rocket.speed;
+  rocket.y = Math.max(0, Math.min(canvas.height - rocket.height, rocket.y));
+
+  // Dessin fusée
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.moveTo(rocket.x, rocket.y);
+  ctx.lineTo(rocket.x - 25, rocket.y - 15);
+  ctx.lineTo(rocket.x - 25, rocket.y + 15);
+  ctx.closePath();
+  ctx.fill();
+
+  // Astéroïdes
+  ctx.fillStyle = "gray";
+  asteroids.forEach((a, i) => {
+    a.x -= a.speed;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Collision
+    if (a.x < rocket.x && a.x > rocket.x - 30 &&
+        a.y > rocket.y - 15 && a.y < rocket.y + 15) {
+      score = 0; // reset score si collision
+      asteroids = [];
+    }
+
+    if (a.x + a.size < 0) asteroids.splice(i, 1);
+  });
+
+  // Score
+  score++;
+  document.getElementById("score").textContent = "Score : " + score;
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Adapter au redimensionnement
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
